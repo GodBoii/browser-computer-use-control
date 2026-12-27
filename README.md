@@ -11,16 +11,20 @@ AI-OS backend, authentication service or cloud storage dependency.
 ## Install
 
 Use Node.js 22.12+ and an installed Chrome, Chromium, Edge or Brave browser.
-From the directory containing the downloaded npm archive, run
+Install directly from GitHub with Git available on your PATH.
 
 ~~~sh
-npm install ./browser-use-control-0.2.0.tgz
+npm install git+https://github.com/GodBoii/browser-computer-use-control.git#main
 ~~~
 
-From an AI-OS checkout, you can also run **npm install ./browser-use-control**
-or pass the absolute folder path to npm install in another project. For a
-portable build, run **npm ci** and **npm pack** inside browser-use-control.
-The published registry name is not required for these installs.
+Replace `main` with a full commit hash to pin a revision. To build a portable
+archive, run `npm ci` and `npm pack` in a clone, then install the resulting
+`.tgz` file in your application with `npm install /path/to/archive.tgz`.
+
+The [Python package](https://github.com/GodBoii/browser-computer-use-control/blob/main/PYTHON.md)
+provides browser controls separately. See the [release guide](https://github.com/GodBoii/browser-computer-use-control/blob/main/PUBLISHING.md)
+for checks and publishing instructions. Both packages use the
+[MIT license](https://github.com/GodBoii/browser-computer-use-control/blob/main/LICENSE).
 
 ## First session
 
