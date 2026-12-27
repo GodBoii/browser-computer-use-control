@@ -28,6 +28,8 @@ test('live preview folds into a memory-only browser history for its own turn', {
     assert.equal(await tab.$eval('[data-aetheria-pointer]', host => host.style.transitionDuration), '0s');
 
     const page = await browser.newPage();
+    // Exercise both motion modes regardless of the host's accessibility settings.
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await page.setContent('<body style="font:16px system-ui"><div class="message message-bot">Checking the draft…<div class="message-content"></div></div></body>');
     await page.addStyleTag({ path: path.join(root, 'renderer/preview.css') });
     const source = fs.readFileSync(path.join(root, 'renderer/preview.mjs')).toString('base64');
