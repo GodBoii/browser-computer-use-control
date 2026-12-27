@@ -9,7 +9,7 @@ It needs no AI-OS server, model API key, database or media storage.
 Use Python 3.10 or later. With Git and access to this repository, install directly.
 
 ~~~sh
-python -m pip install "browser-use-control @ git+https://github.com/GodBoii/AI-OS.git@main#subdirectory=browser-use-control"
+python -m pip install "browser-use-control @ git+https://github.com/GodBoii/browser-computer-use-control.git@main"
 python -m playwright install chromium
 ~~~
 
@@ -21,7 +21,7 @@ python -m pip install browser_use_control-0.1.0-py3-none-any.whl
 python -m playwright install chromium
 ~~~
 
-From a source checkout, run **python -m pip install .** inside browser-use-control.
+From a source checkout, run **python -m pip install .** at the repository root.
 If Chromium is already available, pass its absolute path as executable_path
 instead of installing a browser. Playwright's bundled Chromium is preferred.
 
