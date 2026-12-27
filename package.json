@@ -37,5 +37,13 @@
       "optional": true
     }
   },
-  "license": "UNLICENSED"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GodBoii/browser-computer-use-control.git"
+  },
+  "homepage": "https://github.com/GodBoii/browser-computer-use-control#readme",
+  "bugs": {
+    "url": "https://github.com/GodBoii/browser-computer-use-control/issues"
+  }
 }
