@@ -1,0 +1,121 @@
+.chat-browser-preview {
+    width: min(100%, 360px);
+    box-sizing: border-box;
+    margin: 10px 0;
+    border: 1px solid var(--border-color, #dfe2e8);
+    border-radius: 14px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 3%, transparent);
+    box-shadow: 0 2px 5px #00000008;
+    --preview-ease: cubic-bezier(.2, .75, .25, 1);
+}
+.chat-browser-preview summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    font: 550 12px/18px var(--font-sans, system-ui);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 12px;
+}
+.chat-browser-preview summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.chat-browser-preview summary:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 5%, transparent); }
+.chat-browser-preview summary:active { background: color-mix(in srgb, currentColor 9%, transparent); }
+.chat-browser-preview summary span { margin-left: auto; font-size: 11px; font-weight: 450; opacity: .75; }
+.chat-browser-preview summary svg { color: #7143d3; }
+.dark-mode .chat-browser-preview summary svg { color: #bca5ff; }
+.chat-browser-preview[open] summary circle,
+.chat-browser-preview:not([open]) summary path { opacity: 0; transform: scale(.4); }
+.chat-browser-preview summary::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: translateY(-2px) rotate(45deg);
+    opacity: .7;
+}
+.chat-browser-preview[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.chat-browser-preview img {
+    display: block;
+    width: calc(100% - 12px);
+    max-height: 230px;
+    object-fit: contain;
+    margin: 0 6px 6px;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.chat-browser-preview img:not([src]) { color: transparent; opacity: 0; }
+.chat-browser-preview button {
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    font: 400 22px/1 var(--font-sans, system-ui);
+    cursor: pointer;
+}
+.chat-browser-preview button:disabled { opacity: .3; cursor: default; }
+.chat-browser-preview button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.chat-browser-preview button:not(:disabled, .preview-enlarge):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.chat-browser-preview .preview-enlarge { display: block; width: 100%; height: auto; overflow: hidden; cursor: zoom-in; }
+.chat-browser-preview .preview-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 5px;
+}
+.chat-browser-preview output {
+    flex: 1;
+    font: 500 12px/18px var(--font-sans, system-ui);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.chat-browser-preview .preview-live { width: 42px; font-size: 12px; font-weight: 600; }
+.chat-browser-preview dialog {
+    background: #18181b;
+    color: #fafafa;
+    padding: 6px;
+    width: min(94vw, 1440px);
+    border: 1px solid #ffffff24;
+    border-radius: 16px;
+    margin: auto;
+}
+.chat-browser-preview dialog::backdrop { background: #09090cbb; }
+.chat-browser-preview dialog img { max-height: calc(90vh - 100px); }
+.chat-browser-preview dialog .preview-close { display: block; margin: 0 0 6px auto; }
+.chat-browser-preview dialog .preview-enlarge { cursor: zoom-out; }
+@media (prefers-reduced-motion: no-preference) {
+    .chat-browser-preview {
+        interpolate-size: allow-keywords;
+        transition: opacity 160ms ease-out, transform 200ms var(--preview-ease);
+    }
+    @starting-style {
+        .chat-browser-preview { opacity: 0; transform: translateY(5px); }
+    }
+    .chat-browser-preview summary { transition: background-color 140ms ease; }
+    .chat-browser-preview summary :is(path, circle) {
+        transform-origin: center;
+        transition: transform 240ms cubic-bezier(.2, 1.5, .4, 1), opacity 120ms ease;
+    }
+    @starting-style {
+        .chat-browser-preview[open] summary path { opacity: 0; transform: scale(.4); }
+    }
+    .chat-browser-preview summary::after { transition: transform 200ms var(--preview-ease); }
+    .chat-browser-preview::details-content {
+        transition: content-visibility 220ms allow-discrete;
+    }
+    .chat-browser-preview .preview-viewport {
+        overflow: clip;
+        block-size: 0;
+        opacity: 0;
+        transition: block-size 220ms var(--preview-ease), opacity 140ms ease;
+    }
+    .chat-browser-preview[open] .preview-viewport { block-size: auto; opacity: 1; }
+}
