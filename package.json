@@ -1,6 +1,6 @@
 {
   "name": "browser-use-control",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Local browser and desktop tools for agents with host approvals and live browser previews",
   "type": "commonjs",
   "main": "index.js",
@@ -26,6 +26,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "benchmark": "node scripts/benchmark.js",
     "typecheck": "tsc --noEmit --module nodenext --target es2022 index.d.ts",
     "test": "node --test tests/*.test.js"
   },
@@ -36,6 +37,7 @@
     "puppeteer-core": "25.19.0",
     "sharp": "^0.35.6",
     "tesseract.js": "^7.0.0",
+    "write-excel-file": "^4.1.23",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
