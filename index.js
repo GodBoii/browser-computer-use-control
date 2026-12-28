@@ -71,7 +71,7 @@ function createBrowser(options = {}) {
         if (temporary) fs.rmSync(directory, { recursive: true, force: true, maxRetries: 5 });
     }
 
-    return {
+    return require('./lib/sdk').instrument({
         call,
         start: () => call('status'),
         runtime: () => handler.getRuntime(),
@@ -81,7 +81,10 @@ function createBrowser(options = {}) {
         takeControl: () => closing ? { success: false } : handler.takeControl(),
         restartVisible: () => closing ? { success: false } : handler.restartBrowser({ visible: true }),
         close: () => closing ??= shutdown()
-    };
+    }, options);
 }
 
-module.exports = { collect: require('./lib/data').collect, exportRows: require('./lib/data').exportRows, createBrowser, tools, createBrowserResumePrompt };
+module.exports = {
+    ...require('./lib/workflow'), ...require('./lib/sessions'),
+    vision: require('./lib/vision'),
+    createMcpServer: require('./lib/mcp').createMcpServer, collect: require('./lib/data').collect, exportRows: require('./lib/data').exportRows, createBrowser, tools, createBrowserResumePrompt };
