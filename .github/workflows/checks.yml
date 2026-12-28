@@ -23,5 +23,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm test
+      - run: npm run typecheck
+      # Avoid competing with multiple Chrome launches during UI Automation startup.
+      - run: node --test --test-concurrency=1 tests/*.test.js
       - run: npm pack
