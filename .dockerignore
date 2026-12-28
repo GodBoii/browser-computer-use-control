@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!index.js
+!index.d.ts
+!package.json
+!package-lock.json
+!lib/
+!lib/**
+!renderer/
+!renderer/**
