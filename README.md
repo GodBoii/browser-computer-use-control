@@ -76,12 +76,12 @@ async function execute(call) {
 Keep one session per agent task and call close() in a finally block. Return
 state as the tool result. If needed, send jpeg as a separate image input.
 Do not send base64 as text. The host authorizer runs before dispatch and
-must return true to permit an action when provided. By default all 27 tools
+must return true to permit an action when provided. By default all 28 tools
 are enabled. Restrict them to what the task requires.
 
 | Purpose | Actions |
 | --- | --- |
-| Launch and observe | status, get_view, read_page_text, inspect_control, wait_for_element |
+| Launch and observe | status, get_view, read_page_text, inspect_control, wait_for_element, wait_for |
 | Navigation | navigate, go_back, go_forward, refresh, scroll |
 | Tabs | list_tabs, open_new_tab, switch_to_tab, close_tab |
 | Accessible controls | click_control, fill_control |
@@ -107,6 +107,52 @@ Set expect_popup on click_control, then list and explicitly switch tabs.
   background mode requires the optional node-window-manager peer compatible
   with the host runtime. typingSpeed accepts instant, fast or slow.
   idleCloseMinutes defaults to 15. Set zero to disable idle shutdown.
+
+## Waiting and verification in 0.3.0
+
+Use `wait_for` to observe the current tab while other commands run. Add
+`expect` to a supported action to check its result before the next queued
+command runs. Both accept the same main-document conditions.
+
+~~~js
+await browser.call('wait_for', { condition: { state: 'ready', timeout: 5 } });
+const saved = await browser.call('click_control', {
+  role: 'button', name: 'Save',
+  expect: { state: 'visible', selector: '#saved', timeout: 3 }
+});
+if (saved.verification !== 'passed') {
+  console.log(saved.status, saved.outcome, saved.error);
+}
+~~~
+
+| State | What must be true |
+| --- | --- |
+| ready | Document loading completed and no element has aria-busy="true" |
+| text | Rendered body text contains the supplied `text` (case-sensitive) |
+| url | The current URL equals the supplied absolute HTTP(S) `url` after normalization |
+| visible, hidden | The supplied CSS `selector` matches a visible element, or is hidden or absent for hidden |
+
+Timeouts are seconds from 0.01 to 60, default 10. Pause and close cancel waits.
+Choose a condition specific to the outcome. An already true condition passes
+immediately. A timeout after dispatch returns an error with unconfirmed
+verification and details in `check`. Inspect the page before repeating input.
+Use `expect_popup` separately for popups. Checks run on the source tab.
+
+Missing accessible controls get two more lookups after 150 and 350 ms on
+the same tab and URL. A successful retry reports `recovered: true`. Ambiguous
+matches fail immediately. Recovery never repeats a dispatched action.
+Option selection checks the value exists first and verifies the resulting selection.
+
+## JavaScript dialogs
+
+During automation, alerts, confirmations and prompts are dismissed by default.
+Supply a host `onDialog({ type, message, url, signal })` callback to return
+`{ accept: true }` or, for prompts, `{ accept: true, promptText: '...' }`.
+The callback may be asynchronous. Exceptions, timeout after ten seconds, and
+pause cause dismissal. Before-unload dialogs are dismissed automatically.
+Treat messages as untrusted. The URL describes the tab and may differ from
+the frame that opened the dialog. Keep decisions in the host and avoid
+awaiting commands on the blocked tab from inside this callback.
 
 ## Electron live preview
 
@@ -172,7 +218,7 @@ Previews may include private information and are for local display only.
 Recognized password and OTP inputs are masked in agent screenshots. Visible
 page text, other fields and local previews can still contain sensitive data.
 
-## Computer use in 0.2.0
+## Computer use
 
 The optional **browser-use-control/computer** entry point controls native
 Windows applications. It runs in Node.js or Electron's main process. The
@@ -282,9 +328,12 @@ abort checks and input release themselves. The built-in driver is Windows only.
 ## Deployment boundaries
 
 Keep agent input separate from host permissions, profile paths and IPC.
-Do not load untrusted content into the privileged renderer. blockedDomains
-checks explicit navigation and new-tab URLs only. It does not constrain page
-links, redirects, DNS or subresources. Use network isolation for untrusted
+Do not load untrusted content into the privileged renderer. `blockedDomains`
+checks explicit navigation and new-tab URLs. It also configures Puppeteer's
+experimental Chrome network filter for links, redirects and subresources,
+including subdomains and non-default ports. Use Chrome for this feature.
+Support in other browsers is unverified. The filter does not cover all network
+traffic, including WebRTC and WebTransport. Use network isolation for untrusted
 workloads and obtain user approval for consequential actions.
 
 Run **npm test** for the local browser and renderer tests. You can set
