@@ -1,6 +1,6 @@
 {
   "name": "browser-use-control",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Local browser and desktop tools for agents with host approvals and live browser previews",
   "type": "commonjs",
   "main": "index.js",
