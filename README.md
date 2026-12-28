@@ -10,7 +10,8 @@ and Windows-only. The controller runs locally without an AI-OS backend.
 
 ## Install
 
-Use Node.js 22.12+ and an installed Chrome, Chromium, Edge or Brave browser.
+Use Node.js 22.13+ and an installed Chrome, Chromium, Edge or Brave browser.
+Use Chrome 149+ for domain filtering. CI runs Node.js 24 on Windows.
 
 ~~~sh
 npm install browser-use-control
@@ -76,7 +77,7 @@ async function execute(call) {
 Keep one session per agent task and call close() in a finally block. Return
 state as the tool result. If needed, send jpeg as a separate image input.
 Do not send base64 as text. The host authorizer runs before dispatch and
-must return true to permit an action when provided. By default all 28 tools
+must return true to permit an action when provided. By default all 36 browser tools
 are enabled. Restrict them to what the task requires.
 
 | Purpose | Actions |
@@ -85,6 +86,8 @@ are enabled. Restrict them to what the task requires.
 | Navigation | navigate, go_back, go_forward, refresh, scroll |
 | Tabs | list_tabs, open_new_tab, switch_to_tab, close_tab |
 | Accessible controls | click_control, fill_control |
+| Page structure | list_frames, extract_data, audit_accessibility, set_viewport |
+| Documents and files | upload_file, read_pdf, list_downloads, cancel_download |
 | Element IDs | click, type, hover, focus_element, select_option, extract_text, extract_table |
 | Other input | click_by_text, press_key, click_coordinates, drag_coordinates |
 
@@ -108,7 +111,7 @@ Set expect_popup on click_control, then list and explicitly switch tabs.
   with the host runtime. typingSpeed accepts instant, fast or slow.
   idleCloseMinutes defaults to 15. Set zero to disable idle shutdown.
 
-## Waiting and verification in 0.3.0
+## Waiting and verification
 
 Use `wait_for` to observe the current tab while other commands run. Add
 `expect` to a supported action to check its result before the next queued
@@ -153,6 +156,167 @@ pause cause dismissal. Before-unload dialogs are dismissed automatically.
 Treat messages as untrusted. The URL describes the tab and may differ from
 the frame that opened the dialog. Keep decisions in the host and avoid
 awaiting commands on the blocked tab from inside this callback.
+
+## Session policies
+
+Choose one of `settings.allowedDomains` and `settings.blockedDomains`. The
+allowlist accepts a nonempty array of DNS names or IPv4 addresses, includes
+subdomains, and permits browser startup pages. Pass it for every new session.
+The blocklist persists with the profile. To replace an existing blocklist,
+set `blockedDomains: []` when configuring the allowlist.
+
+~~~js
+const session = createBrowser({
+  settings: { allowedDomains: ['example.com'] },
+  actions: ['status', 'navigate', 'get_view', 'read_page_text'],
+  limits: { maxActions: 60, maxDurationMs: 120000 },
+  maskSelectors: ['.customer-email'],
+  authorize: async ({ action, sourceUrl, signal }) => {
+    if (signal.aborted) return false;
+    return action === 'status' || action === 'navigate' ||
+      new URL(sourceUrl).origin === 'https://example.com';
+  }
+});
+~~~
+
+Use `session.tools()` for the filtered list. `readOnly: true` also removes
+navigation and plugins. Budgets apply at call admission, including status and
+failed attempts. Pause and close abort pending approvals. Custom masks apply
+to agent screenshots, including open shadow roots. Page text, DOM results,
+local previews and native screenshots can still contain sensitive data.
+
+## Data and file handling
+
+Map opaque IDs to trusted absolute paths with `uploads` and `documents` in
+createBrowser options. Each file must be a regular file up to 64 MiB.
+Keep these maps separate and approve uploads for the intended origin only.
+Downloads default to denied. Set `downloadDir` to a dedicated absolute path
+to allow downloads for that entire session. Chrome stores files by GUID.
+Use `onDownload` for progress and treat suggested filenames as untrusted.
+
+~~~js
+await browser.call('upload_file', { file_id: 'invoice', selector: '#upload' });
+await browser.call('read_pdf', { file_id: 'report', page: 1, pages: 5, query: 'Total' });
+const { downloads } = await browser.call('list_downloads');
+const { frames } = await browser.call('list_frames');
+const { collect, exportRows, exportExcel } = require('browser-use-control');
+const rows = await collect(browser, {
+  frame_index: 0, rows: 'article',
+  fields: {
+    title: { selector: 'h2' },
+    price: { selector: '.price', type: 'number' },
+    link: { selector: 'a', attribute: 'href' }
+  }
+}, { pages: 3, next: { role: 'button', name: 'Next' } });
+const csv = exportRows(rows, 'csv');
+const workbook = await exportExcel(rows);
+~~~
+
+Extraction follows open shadow roots. Use a fresh frame index after navigation.
+Each query returns at most 500 rows. Check `truncated` on direct extract_data
+results. Collection removes duplicate rows, adds `_source`, and stops on a
+page without new rows. Use `scroll: true` instead of next for incremental
+scrolling. Supply a wait callback for slow lists. JSON and Markdown are also
+available. PDF extraction reads embedded text. The accessibility audit checks
+basic labels and image alternatives and does not certify compliance.
+
+## Workflows and CLI
+
+Run `node lib/cli.js` from the repository or use the installed `buc` binary.
+
+~~~sh
+buc tools
+buc inspect https://example.com
+buc record https://example.com demo.json
+buc plan demo.json variables.json
+buc run demo.json variables.json
+buc export demo.json > replay.cjs
+buc trace events.json
+buc mcp
+~~~
+
+Record in an idle visible browser with `browser.pause()` followed by
+`const stop = await browser.demonstrate('Example')`. After the demonstration,
+call `await stop()`, resume and get a fresh view. This captures labeled
+buttons, links and changes to common text fields in the main tab. Blur a
+field before stopping. Field contents become variables such as `${input0}`.
+Use a variables file like `{"input0":"London"}`. Review every step and URL.
+Page labels are untrusted and can contain private information. The CLI
+adds the starting URL and asks before replaying recorded steps. Add an
+expect condition for unattended verification.
+
+~~~js
+const { runWorkflow } = require('browser-use-control');
+const task = { version: 1, name: 'Filter', steps: [
+  { action: 'fill_control', args: { role: 'textbox', name: 'City', text: '${city}' } },
+  { action: 'click_control', approval: true, when: { variable: 'apply', equals: true },
+    args: { role: 'button', name: 'Apply', expect: { state: 'visible', selector: '#results' } } }
+] };
+const result = await runWorkflow(browser, task, {
+  variables: { city: 'London', apply: true },
+  approve: async step => askUser(step),
+  onCheckpoint: async state => vault.save('progress', state)
+});
+~~~
+
+Supply your own askUser and vault. Steps support repeat counts up to 100
+and a zero-based iteration variable. A plan is limited to 1,000 actions.
+`planWorkflow` expands without dispatch. `composeWorkflow` combines steps.
+`recordWorkflow` records explicit SDK calls. Recorded pixel tokens and
+element IDs expire, so use semantic targets. A checkpoint with uncertain
+outcome requires manual inspection. Pass a separate computer controller
+for native steps and an explicit verify callback for unconfirmed input.
+
+## Monitoring and local vision
+
+- `act` tries alternate accessible names only after an unambiguous missing
+  result. `fillForm` stops on the first unverified field and never submits.
+- `observeChanges(browser)` returns a reader for incremental controls.
+  `vision.visualMap` numbers controls. `vision.region` crops and zooms.
+  `vision.ocr` runs English OCR locally. `locateText` returns matching
+  boxes. `assertVisual` compares an expected image with the current page.
+- `browser.subscribe` receives start and finish events. `browser.trace()`
+  retains the last 500 completed actions without arguments or images.
+  Avoid sensitive request IDs. `summarizeTrace` reports timing and failures.
+- `createPool({ concurrency: 2 })` schedules isolated sessions with priority
+  and cooperative cancellation. Use `pool.submit(async (browser, signal) => ...)`
+  or `pool.parallel(tasks)`. Await pool.close() during shutdown.
+- `schedule(task, intervalMs)` and `monitor(read, onChange, intervalMs)`
+  run in process and return a stop function. They do not survive process exit.
+- `createVault(absoluteDirectory, key)` stores named JSON records using
+  AES-256-GCM. Supply a 32-byte Buffer from your secret store. Keep the key
+  outside the directory. Expiry prevents loading but does not erase old files.
+  `createWorkspace(name, { vault, options })` exposes open, checkpoint and
+  close. Reopening restores checkpointed HTTP(S) tab URLs, which can trigger
+  requests. It does not recreate unsaved forms or encrypt Chrome profiles.
+
+## MCP and plugins
+
+`buc mcp` uses stdio. Call status first. The default catalog permits
+navigation, basic observations and extraction. Set BUC_ACTIONS to a
+comma-separated list of tool names or use `createMcpServer(session)` with
+your own domain policy and authorization. Never expose it to untrusted clients.
+Plugins require a unique plugin_ name, description, Zod input schema,
+run(args, signal) and explicit host authorization. Plugins run trusted code
+in the host process and must honor cancellation themselves.
+
+## Supervision dashboard
+
+Import `mountDashboard` from `browser-use-control/dashboard` and include
+`browser-use-control/dashboard.css` in the trusted renderer.
+
+~~~js
+const dashboard = mountDashboard(root, {
+  sessions: [{ id: 'reports', name: 'Reports' }],
+  command: (id, action) => window.supervisor.command(id, action)
+});
+window.supervisor.subscribe(event => dashboard.show('reports', event));
+~~~
+
+Forward onPreview events through a restricted host bridge. Map only pause,
+resume and takeControl to the selected controller. Keep frames local and
+call dashboard.destroy() on teardown. Headless takeover requires a visible
+restart with explicit user consent.
 
 ## Electron live preview
 
@@ -324,6 +488,28 @@ args, reference, signal) and optionally close(). Use the Windows provider
 and tests as the contract. Providers must enforce live target ownership,
 abort checks and input release themselves. The built-in driver is Windows only.
 
+
+## Desktop host integration
+
+The computer entry point also exports createDesktop. Pass Electron screen,
+dialog, clipboard and globalShortcut, a host authorize callback, and a map
+of trusted application launch callbacks. Methods include displays, arrange,
+launch, readText, writeText, pickFile and saveFile. The emergencyStop method
+registers a global pause shortcut for an array of controllers and returns
+an unregister function. These methods are host-only. Window placement uses
+display work areas, so verify coordinates on mixed-DPI systems.
+
+## Docker and diagnostics
+
+Run `npm run typecheck`, `npm test` and `npm run benchmark` in the checkout.
+The benchmark compares full and incremental observations on a local fixture.
+Build the Linux CLI image with `docker build -t browser-use-control:local .`.
+It runs as the node user and defaults to MCP over stdio. Chromium needs
+permission to create namespaces. Docker Desktop's default restrictions may
+prevent startup. The isolated smoke test used a disposable container with
+networking disabled, no mounted files and SYS_ADMIN added for Chromium's
+sandbox. This is a broad capability. Use an isolated environment with a
+reviewed container policy before allowing network access.
 
 ## Deployment boundaries
 
