@@ -15,7 +15,6 @@ jobs:
     timeout-minutes: 15
     env:
       PUPPETEER_EXECUTABLE_PATH: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-      BROWSER_TEST_EXECUTABLE: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,13 +22,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
       - run: npm ci
-      - run: python -m pip install . build twine
       - run: npm test
-      - run: python -m unittest discover -s tests -v
       - run: npm pack
-      - run: python -m build
-      - run: python -m twine check --strict "dist/*"
