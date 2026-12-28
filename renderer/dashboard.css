@@ -1,0 +1,54 @@
+.buc {
+    --ink: #212725;
+    --accent: #006c58;
+    --rule: #d7ded9;
+    background: #fafbf9;
+    color: var(--ink);
+    font: 14px/1.45 system-ui,sans-serif;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    overflow: hidden;
+    container-type: inline-size;
+}
+.buc { text-size-adjust:100%; -webkit-text-size-adjust:100% }
+.buc :is(header,footer,strong) { display:flex; align-items:center; gap:10px }
+.buc header { padding:14px 18px; border-bottom:1px solid var(--rule) }
+.buc strong { font-size:16px; letter-spacing:-.35px; margin-right:auto }
+.buc i { width:9px; height:9px; background:#008469; border-radius:50%; box-shadow:0 0 0 4px #e0f0e9 }
+.buc i.paused { background:#bd6917; box-shadow:0 0 0 4px #fff1d6 }
+.buc :is(button,select) {
+    color:inherit; background:white; border:1px solid #cdd5d1; padding:7px 12px;
+    font:inherit; font-weight:550; border-radius:7px; cursor:pointer; max-width:100%;
+}
+.buc :disabled { opacity:.55; cursor:default }
+.buc button:enabled:hover { background:#edf2ee }
+.buc [data-command=pause], .buc .play { min-width:76px }
+.buc [data-command=takeControl], .buc .live[aria-pressed=true] { background:var(--accent); color:white; border-color:var(--accent) }
+.buc [data-command=takeControl]:hover, .buc .live[aria-pressed=true]:hover { background:#004f40 }
+.buc output { padding:8px 18px; color:#8d391e; background:#fff1df }
+.buc output:not([hidden]) { display:block }
+.buc .workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(212px,24%) }
+.buc .screen { display:grid; place-items:center; aspect-ratio:16/10; background:#202624; color:#d3ddd6; padding:0; overflow:hidden }
+.buc img { width:100%; height:100%; object-fit:contain; min-height:0 }
+.buc footer { padding:14px 16px }
+.buc small { font:13px ui-monospace,monospace; white-space:nowrap }
+.buc input { min-width:30px; flex:1; accent-color:var(--accent) }
+.buc aside { border-left:1px solid var(--rule); display:flex; flex-direction:column; min-height:0 }
+.buc h2 { margin:18px 20px 12px; font-size:15px }
+.buc ol { position:relative; overflow:auto; flex:1 0 0; margin:0; padding:4px 10px; list-style:none; counter-reset:step }
+.buc li { counter-increment:step; margin:2px 0 }
+.buc li button { display:flex; gap:14px; text-align:left; border:0; width:100%; background:none; padding:11px; overflow-wrap:anywhere }
+.buc li button::before { content:counter(step,decimal-leading-zero); color:#61716c; font:13px/20px ui-monospace,monospace }
+.buc button[aria-current=true] { background:#dceee6; color:#005542; box-shadow:inset 3px 0 var(--accent) }
+.buc :focus-visible { outline:2px solid #3268bf; outline-offset:-2px }
+@media (prefers-reduced-motion:no-preference) { .buc button { transition:background-color 120ms,color 120ms } }
+@container (max-width:720px) {
+    .buc .workspace { display:block }
+    .buc aside { height:256px; border:0; border-top:1px solid var(--rule) }
+    .buc :is(header,footer) { flex-wrap:wrap; padding:12px; gap:6px }
+    .buc strong { flex-basis:100%; margin:0 0 6px 4px }
+    .buc header select { min-width:70px; flex:1 }
+    .buc input { order:-1; flex-basis:100% }
+    .buc small { margin-right:auto }
+    .buc :is(button,select) { padding:7px 9px }
+}
