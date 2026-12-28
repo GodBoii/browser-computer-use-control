@@ -1,10 +1,5 @@
-__pycache__/
-*.egg-info/
 dist/
 build/
-.venv/
-.ruff_cache/
-.pytest_cache/
 node_modules/
 .ui-check/
 *.tgz
