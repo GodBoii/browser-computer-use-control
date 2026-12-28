@@ -10,7 +10,7 @@ test('only schema-approved actions can reach the browser', async t => {
     const browser = createBrowser();
     t.after(() => browser.close());
     const names = tools().map(tool => tool.function.name);
-    assert.equal(new Set(names).size, 27);
+    assert.equal(new Set(names).size, 28);
     for (const [name, args] of [
         ['close', {}], ['navigate', { url: 'file:///etc/' }], ['click', { element_id: true }],
         ['get_view', { action: 'status' }], ['click_coordinates', { x: 1, y: 2 }]
