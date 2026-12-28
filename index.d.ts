@@ -23,6 +23,7 @@ export type Options = {
 };
 export interface Controller { call(action: string, args?: Args, meta?: Meta): Promise<Result> }
 export interface Browser extends Controller {
+    demonstrate(name: string): Promise<() => Promise<Workflow>>;
     start(): Promise<Result>; close(): Promise<void>; pause(): Args; resume(): Args; runtime(): Promise<Args>;
     takeControl(): Promise<Args>; restartVisible(): Promise<Args>; preview(owner: Args): Promise<Args|null>;
     tools(): Tool[]; trace(): Event[]; subscribe(listener: (event: Event) => void): () => boolean;
@@ -40,6 +41,7 @@ export type Checkpoint = { fingerprint: string; run: string; next: number; uncer
 export function recordWorkflow(browser: Browser, name: string): Controller & { snapshot(): Workflow };
 export function planWorkflow(workflow: Workflow, variables?: Args): Workflow['steps'];
 export function runWorkflow(browser: Controller, workflow: Workflow, options?: { variables?: Args; signal?: AbortSignal;
+    verify?: (step: Workflow['steps'][number], result: Result, index: number) => Maybe<boolean>;
     checkpoint?: Checkpoint; onCheckpoint?: (checkpoint: Checkpoint) => Maybe<void>; computer?: Controller;
     approve?: (step: Workflow['steps'][number], index: number) => Maybe<boolean> }): Promise<{ status: string; checkpoint: Checkpoint; error?: string }>;
 export function schedule(task: (signal: AbortSignal) => Maybe<void>, intervalMs: number, onError?: (error: unknown) => void): () => void;
@@ -55,6 +57,15 @@ export function createPool(options?: { concurrency?: number; create?: (options: 
     stats(): { queued: number; running: number; closed: boolean }; close(): Promise<void>;
 };
 type Box = { left: number; top: number; width: number; height: number };
+type Control = { role: string; name: string; frame_url?: string; scope_role?: string; scope_name?: string };
+export function composeWorkflow(name: string, ...parts: Workflow[]): Workflow;
+export function exportWorkflow(input: Workflow): string;
+export function act(browser: Browser, action: 'click_control'|'fill_control'|'inspect_control', alternatives: Control[], options?: { text?: string; expect?: Args }): Promise<Result>;
+export function fillForm(browser: Browser, fields: { controls: Control[]; text: string }[], options?: { signal?: AbortSignal }): Promise<{status: string; completed: number; result?: Result}>;
+export function observeChanges(browser: Browser, options?: {limit?: number}): () => Promise<{reset: boolean; url: string; truncated: boolean; changes: Args[]; removed: number[]}>;
+export function locateText(browser: Browser, text: string, options?: {confidence?: number}): Promise<{matches: Box[]; token: string|null}>;
+export function assertVisual(browser: Browser, expected: Buffer, options?: {bounds?: Box; tolerance?: number; maxRatio?: number}): Promise<{pixels: number; ratio: number; bounds: Box|null}>;
+export function summarizeTrace(events: Event[]): {actions: number; failures: number; unconfirmed: number; p95Ms: number; totalMs: number};
 type Capture = { image: Buffer; controls: Args[]; token: string|null };
 export namespace vision {
     function capture(browser: Browser): Promise<Capture>;
