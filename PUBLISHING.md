@@ -17,7 +17,9 @@ run the full suite.
 git status --short
 git rev-parse HEAD
 npm ci
+npm run typecheck
 npm test
+npm run benchmark
 $version = node -p "require('./package.json').version"
 $archive = npm pack --silent
 tar -tf $archive
@@ -49,9 +51,9 @@ npm install "browser-use-control@$version"
 node -e "console.log(require('browser-use-control').tools().length)"
 ~~~
 
-Expect 28 tools. Run the [first session](README.md#first-session).
+Expect 36 tools. Run the [first session](README.md#first-session).
 Create a [GitHub release](https://github.com/GodBoii/browser-computer-use-control/releases/new)
-for the tested commit with the matching tag, for example `npm-v0.3.0`.
+for the tested commit with the matching tag, for example `npm-v1.0.0`.
 Attach the same archive, summarize changes and link to the
 [npm package](https://www.npmjs.com/package/browser-use-control).
 Use a new version for fixes.
