@@ -5,6 +5,19 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { createBrowser, snapshot, restore, vision } = require('..');
 
+test('closing cancels a browser decision even if the host never responds', { timeout: 3000 }, async () => {
+    const entered = Promise.withResolvers();
+    const browser = createBrowser({ authorize({ signal }) {
+        entered.resolve(signal);
+        return new Promise(() => {});
+    } });
+    const start = browser.start();
+    const signal = await entered.promise;
+    await browser.close();
+    assert.ok(signal.aborted);
+    assert.equal((await start).outcome, 'not_executed');
+});
+
 test('Chrome allowlist, masked shadow content, visual map and session restore', async t => {
     assert.throws(() => createBrowser({ settings: { allowedDomains: [] } }));
     let blocked = 0;
