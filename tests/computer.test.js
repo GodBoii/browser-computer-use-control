@@ -136,7 +136,7 @@ test('real Windows helper reads only a disposable hidden form', { skip: process.
             $hwnd = $form.Handle
             ${buildScript({ windowId: 12345, text: title }).replaceAll('12345', '$hwnd')}
         } finally { $form.Dispose() }
-    `);
+    `, { timeout: 45000 });
     const result = JSON.parse(stdout);
     assert.equal(result.status, 'success', result.error);
     assert.ok(result.window_id > 0);
