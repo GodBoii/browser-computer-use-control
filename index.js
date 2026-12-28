@@ -54,6 +54,7 @@ function createBrowser(options = {}) {
     let closing;
 
     async function call(action, args = {}, { requestId = randomUUID(), messageId, conversationId } = {}) {
+        if (recording) return refused('Stop the demonstration before resuming automation.');
         if (closing) return refused('Browser is closed.');
         const parsed = parseCall(action, args);
         if (!parsed?.success) return refused('Unknown browser action or invalid arguments.');
@@ -79,15 +80,28 @@ function createBrowser(options = {}) {
         if (temporary) fs.rmSync(directory, { recursive: true, force: true, maxRetries: 5 });
     }
 
+    let recording = false;
     const api = {
+        async demonstrate(name) {
+            if (closing || recording || !handler.isConnected || handler.activeVisibility !== 'visible' ||
+                handler.isProcessingCommand || handler.controlMode !== 'manual') {
+                throw Error('Pause an idle visible session before recording.');
+            }
+            recording = true;
+            try {
+                const stop = await require('./lib/demonstration').demonstrate(handler.page, name);
+                let result;
+                return () => result ??= stop().finally(() => { recording = false; });
+            } catch (error) { recording = false; throw error; }
+        },
         call,
         start: () => call('status'),
         runtime: () => handler.getRuntime(),
         preview: owner => handler.getPreview(owner),
         pause: () => handler.pauseAutomation(),
-        resume: () => closing ? { success: false } : handler.resumeAutomation(),
-        takeControl: () => closing ? { success: false } : handler.takeControl(),
-        restartVisible: () => closing ? { success: false } : handler.restartBrowser({ visible: true }),
+        resume: () => closing || recording ? { success: false } : handler.resumeAutomation(),
+        takeControl: () => closing || recording ? { success: false } : handler.takeControl(),
+        restartVisible: () => closing || recording ? { success: false } : handler.restartBrowser({ visible: true }),
         close: () => closing ??= shutdown()
     };
     try {
@@ -99,6 +113,7 @@ function createBrowser(options = {}) {
 }
 
 module.exports = {
+    ...require('./lib/automation'),
     ...require('./lib/workflow'), ...require('./lib/sessions'),
     vision: require('./lib/vision'),
     createMcpServer: require('./lib/mcp').createMcpServer, collect: require('./lib/data').collect, exportRows: require('./lib/data').exportRows, createBrowser, tools, createBrowserResumePrompt };
