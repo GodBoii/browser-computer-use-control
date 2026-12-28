@@ -113,6 +113,8 @@ function createBrowser(options = {}) {
 }
 
 module.exports = {
+    ...require('./lib/workspace'),
+    ...require('./lib/storage'),
     ...require('./lib/automation'),
     ...require('./lib/workflow'), ...require('./lib/sessions'),
     vision: require('./lib/vision'),
