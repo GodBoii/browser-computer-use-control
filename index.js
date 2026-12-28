@@ -27,6 +27,7 @@ function createBrowser(options = {}) {
     const events = new EventEmitter();
     const handler = new BrowserHandler(events, directory, preferences, {
         ...options,
+        files: require('./lib/files').createFiles(options),
         authorize: async command => {
             if (authorize && await authorize({ ...command }) !== true) throw new Error('Host denied browser action.');
         }
@@ -83,4 +84,4 @@ function createBrowser(options = {}) {
     };
 }
 
-module.exports = { createBrowser, tools, createBrowserResumePrompt };
+module.exports = { collect: require('./lib/data').collect, exportRows: require('./lib/data').exportRows, createBrowser, tools, createBrowserResumePrompt };
