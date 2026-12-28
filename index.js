@@ -20,10 +20,18 @@ function createBrowser(options = {}) {
     if (!temporary && (typeof profileDir !== 'string' || !path.isAbsolute(profileDir))) {
         throw new TypeError('profileDir must be an absolute directory path');
     }
+    if (options.maskSelectors !== undefined && (!Array.isArray(options.maskSelectors) ||
+        options.maskSelectors.some(value => typeof value !== 'string' || !value.trim()))) throw Error('Invalid mask selectors.');
     const directory = temporary ? fs.mkdtempSync(path.join(os.tmpdir(), 'browser-use-control-')) : profileDir;
     fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-    const preferences = new BrowserSettings(directory);
-    preferences.update({ ...settings, keepSignedIn: !temporary });
+    let preferences;
+    try {
+        preferences = new BrowserSettings(directory, settings.allowedDomains);
+        preferences.update({ ...settings, keepSignedIn: !temporary });
+    } catch (error) {
+        if (temporary) fs.rmSync(directory, { recursive: true, force: true });
+        throw error;
+    }
     const events = new EventEmitter();
     const handler = new BrowserHandler(events, directory, preferences, {
         ...options,
@@ -71,7 +79,7 @@ function createBrowser(options = {}) {
         if (temporary) fs.rmSync(directory, { recursive: true, force: true, maxRetries: 5 });
     }
 
-    return require('./lib/sdk').instrument({
+    const api = {
         call,
         start: () => call('status'),
         runtime: () => handler.getRuntime(),
@@ -81,7 +89,13 @@ function createBrowser(options = {}) {
         takeControl: () => closing ? { success: false } : handler.takeControl(),
         restartVisible: () => closing ? { success: false } : handler.restartBrowser({ visible: true }),
         close: () => closing ??= shutdown()
-    }, options);
+    };
+    try {
+        return require('./lib/sdk').instrument(api, options);
+    } catch (error) {
+        if (temporary) fs.rmSync(directory, { recursive: true, force: true });
+        throw error;
+    }
 }
 
 module.exports = {
