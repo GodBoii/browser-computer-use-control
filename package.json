@@ -1,6 +1,6 @@
 {
   "name": "browser-use-control",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "Local browser and desktop tools for agents with host approvals and live browser previews",
   "type": "commonjs",
   "main": "index.js",
@@ -10,6 +10,8 @@
   },
   "exports": {
     ".": "./index.js",
+    "./dashboard": "./renderer/dashboard.mjs",
+    "./dashboard.css": "./renderer/dashboard.css",
     "./preview": "./renderer/preview.mjs",
     "./preview.css": "./renderer/preview.css",
     "./computer": "./lib/computer/index.js"
