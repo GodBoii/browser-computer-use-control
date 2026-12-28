@@ -30,6 +30,15 @@ export interface Browser extends Controller {
 }
 export function createBrowser(options?: Options): Browser;
 export function tools(): Tool[];
+export function createVault(directory: string, key: Buffer): {
+    save(name: string, value: unknown, options?: {ttlMs?: number}): Promise<void>;
+    load(name: string): Promise<unknown>;
+    remove(name: string): Promise<void>;
+};
+export function exportExcel(rows: Args[]): Promise<Buffer>;
+export function createWorkspace(name: string, config: {
+    vault: ReturnType<typeof createVault>; options?: Options; ttlMs?: number; create?: (options: Options) => Browser
+}): { open(): Promise<Browser>; checkpoint(): Promise<number>; close(options?: { persist?: boolean }): Promise<void> };
 export function createMcpServer(browser: Browser): Server;
 export function createBrowserResumePrompt(options: {dialog: unknown; getWindow: () => unknown}): (request: {signal: AbortSignal}) => Promise<boolean>;
 export function collect(browser: Browser, query: Args, options?: { next?: Args; scroll?: boolean; pages?: number;
