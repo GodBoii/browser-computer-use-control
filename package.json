@@ -1,9 +1,13 @@
 {
   "name": "browser-use-control",
-  "version": "0.4.0",
+  "version": "0.7.0",
   "description": "Local browser and desktop tools for agents with host approvals and live browser previews",
   "type": "commonjs",
   "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "buc": "lib/cli.js"
+  },
   "exports": {
     ".": "./index.js",
     "./preview": "./renderer/preview.mjs",
@@ -12,6 +16,7 @@
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "lib",
     "renderer"
   ],
@@ -19,6 +24,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit --module nodenext --target es2022 index.d.ts",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
