@@ -1,97 +1,57 @@
 # Publishing browser-use-control
 
-The public GitHub repository supports direct installs today. See [Node.js](README.md)
-or [Python](PYTHON.md). Publishing to each registry is a separate manual step.
-GitHub Actions runs checks only. Run the commands below in PowerShell.
+GitHub Actions tests and packs the JavaScript library. Publish manually from
+PowerShell after the checks pass. Use Node.js 24 and Chrome on Windows to
+run the full suite.
 
-## 1. Review the release
+## Prepare the release
 
-- Confirm you have permission to distribute the extracted AI-OS code and any
-  bundled assets. Keep the copyright and permission notice from [LICENSE](LICENSE)
-  with copies or substantial portions. Dependencies retain their own licenses.
-  See the [MIT terms](https://opensource.org/license/mit).
-- Check [npm](https://www.npmjs.com/package/browser-use-control) and
-  [PyPI](https://pypi.org/project/browser-use-control/) for name conflicts.
-  A missing listing does not guarantee the registry will accept the name.
-- Node and Python versions are independent. These examples use npm 0.2.0
-  and Python 0.1.0. For later releases update package.json and its lockfile
-  together, or pyproject.toml for Python. Adjust filenames below accordingly.
-- Review the public history and archives for credentials, screenshots, profiles
-  and private data. Keep registry credentials outside the repository.
+1. Review changes, redistribution rights and the [MIT license](LICENSE).
+2. For a new patch, run `npm version patch --no-git-tag-version` and commit
+   package.json and package-lock.json separately. Push both to main.
+3. Start from a clean checkout of the intended commit. Check its
+   [workflow run](https://github.com/GodBoii/browser-computer-use-control/actions).
+4. Run the following commands, stopping on any failure.
 
-## 2. Build from a clean checkout
-
-Use Git, Node.js 24, Python 3.13 and Chrome or Edge on Windows for full test
-coverage. Start in an empty parent directory. Stop if any command fails.
-
-```powershell
-git clone https://github.com/GodBoii/browser-computer-use-control.git
-cd browser-computer-use-control
+~~~powershell
+git status --short
 git rev-parse HEAD
 npm ci
 npm test
-npm pack
-tar -tf browser-use-control-0.2.0.tgz
-npm publish ./browser-use-control-0.2.0.tgz --access public --dry-run
+$version = node -p "require('./package.json').version"
+$archive = npm pack --silent
+tar -tf $archive
+npm publish "./$archive" --access public --dry-run
+~~~
 
-python -m venv .venv
-$py = ".\.venv\Scripts\python.exe"
-& $py -m pip install . build twine
-& $py -m playwright install chromium
-& $py -m unittest discover -s tests -v
-& $py -m build
-& $py -m twine check --strict "dist/*"
-tar -tf dist/browser_use_control-0.1.0.tar.gz
-tar -tf dist/browser_use_control-0.1.0-py3-none-any.whl
-```
+Confirm the archive includes LICENSE, README.md, package.json, index.js,
+lib and renderer. Check for credentials, user data and private files.
 
-Confirm LICENSE is present in all three archives. Check the same commit in
-[Actions](https://github.com/GodBoii/browser-computer-use-control/actions).
-Use only the reviewed files below. Avoid uploading stale files from dist.
+## Publish to npm
 
-## 3. Publish the JavaScript package
+Sign in with the maintainer account. Verify the package name and version
+before publishing and complete any required two-factor authentication.
 
-Create or sign into an [npm account](https://www.npmjs.com/signup), verify
-your email and enable two-factor authentication. Follow the browser prompts
-for [public npm publishing](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/).
-
-```powershell
+~~~powershell
 npm login
 npm whoami
-npm publish ./browser-use-control-0.2.0.tgz --access public
-npm view browser-use-control@0.2.0 version license repository.url
-```
+npm publish "./$archive" --access public
+npm view "browser-use-control@$version" version license dist.integrity
+~~~
 
-## 4. Publish the Python package
+## Verify and release on GitHub
 
-Create a [PyPI account](https://pypi.org/account/register/), verify your email
-and enable two-factor authentication. For a first upload, create an account-wide
-[API token](https://pypi.org/manage/account/token/). Enter it at Twine's
-password prompt. Revoke that token after upload and use project-scoped access
-for updates. See the [Python packaging guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/).
+From a separate empty directory in the same PowerShell session, run
 
-```powershell
-& $py -m twine upload --username __token__ dist/browser_use_control-0.1.0-py3-none-any.whl dist/browser_use_control-0.1.0.tar.gz
-& $py -m pip index versions browser-use-control
-```
-
-## 5. Verify and announce
-
-In a separate empty directory outside the checkout, test each published package.
-
-```powershell
+~~~powershell
 npm init -y
-npm install browser-use-control@0.2.0
+npm install "browser-use-control@$version"
 node -e "console.log(require('browser-use-control').tools().length)"
-python -m venv .venv
-.\.venv\Scripts\python -m pip install browser-use-control==0.1.0
-.\.venv\Scripts\python -c "from browser_use_control import Browser; print(Browser)"
-```
+~~~
 
-Expect 27 Node browser tools and a successful Python import. Run the examples
-in each guide. Add registry install commands to the relevant guide only after
-verification. In [GitHub Releases](https://github.com/GodBoii/browser-computer-use-control/releases/new),
-tag the tested commit separately for each release, for example
-`npm-v0.2.0` and `python-v0.1.0`. Attach the matching reviewed archives,
-link the registry listing and describe changes, browser requirements and
-Windows-only native controls. Publish fixes under a new version.
+Expect 27 tools. Run the [first session](README.md#first-session).
+Create a [GitHub release](https://github.com/GodBoii/browser-computer-use-control/releases/new)
+for the tested commit with the matching tag, for example `npm-v0.2.1`.
+Attach the same archive, summarize changes and link to the
+[npm package](https://www.npmjs.com/package/browser-use-control).
+Use a new version for fixes.
