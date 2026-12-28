@@ -5,25 +5,20 @@ a local Chromium process through Puppeteer. The optional renderer shows the
 live pointer, screenshots and a replay of up to 100 steps per reply.
 
 The controller runs in Node.js or Electron's main process. Only the preview
-module and stylesheet run in the web page. See Computer use below for optional native Windows application control. The npm package has no Python,
-AI-OS backend, authentication service or cloud storage dependency.
+module and stylesheet run in the web page. Native desktop control is optional
+and Windows-only. The controller runs locally without an AI-OS backend.
 
 ## Install
 
 Use Node.js 22.12+ and an installed Chrome, Chromium, Edge or Brave browser.
-Install directly from GitHub with Git available on your PATH.
 
 ~~~sh
-npm install git+https://github.com/GodBoii/browser-computer-use-control.git#main
+npm install browser-use-control
 ~~~
 
-Replace `main` with a full commit hash to pin a revision. To build a portable
-archive, run `npm ci` and `npm pack` in a clone, then install the resulting
-`.tgz` file in your application with `npm install /path/to/archive.tgz`.
+For a source installation, run `npm install git+https://github.com/GodBoii/browser-computer-use-control.git#main`.
 
-The [Python package](https://github.com/GodBoii/browser-computer-use-control/blob/main/PYTHON.md)
-provides browser controls separately. See the [release guide](https://github.com/GodBoii/browser-computer-use-control/blob/main/PUBLISHING.md)
-for checks and publishing instructions. Both packages use the
+See the [release guide](https://github.com/GodBoii/browser-computer-use-control/blob/main/PUBLISHING.md) and the
 [MIT license](https://github.com/GodBoii/browser-computer-use-control/blob/main/LICENSE).
 
 ## First session
