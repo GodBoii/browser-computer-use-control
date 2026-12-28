@@ -12,12 +12,12 @@ export type Event = { action: string; requestId: string; index: number; at: numb
 type Maybe<T> = T | Promise<T>;
 export type Options = {
     executablePath?: string; profileDir?: string; settings?: { visibility?: 'visible'|'background'|'headless'; typingSpeed?: 'fast'|'slow'|'instant';
-    blockedDomains?: string[]; idleCloseMinutes?: number };
-    actions?: string[]; readOnly?: boolean; limits?: { maxActions?: number; maxDurationMs?: number };
+    blockedDomains?: string[]; allowedDomains?: string[]; idleCloseMinutes?: number };
+    maskSelectors?: string[]; actions?: string[]; readOnly?: boolean; limits?: { maxActions?: number; maxDurationMs?: number };
     onPreview?: (payload: Args) => void; onEvent?: (event: Event) => void;
     onDialog?: (dialog: { type: string; message: string; url: string; signal: AbortSignal }) => Maybe<{ accept: boolean; promptText?: string }>;
     authorize?: (command: Args & { action: string }) => Maybe<boolean>;
-    plugins?: { name: string; description: string; schema: ZodType; run: (args: any) => unknown }[];
+    plugins?: { name: string; description: string; schema: ZodType; run: (args: any, signal: AbortSignal) => unknown }[];
     uploads?: Record<string,string>; documents?: Record<string,string>; downloadDir?: string; onDownload?: (entry: Args) => void;
     screen?: unknown; requestResume?: (request: { signal: AbortSignal }) => Maybe<boolean>; resumeTimeoutMs?: number;
 };
