@@ -33,8 +33,10 @@ test('verify delayed results, recover missing controls and never replay dispatch
     assert.equal(view.verification, 'passed', view.error);
     assert.equal(view.title, 'Ready');
     const element_id = view.interactive_elements.find(element => element.tag === 'select').id;
-    assert.equal((await call('select_option', { element_id, value: 'missing' })).outcome, 'not_executed');
-    assert.equal((await call('select_option', { element_id, value: 'B' })).verification, 'passed');
+    const select = value => call('select_option', { element_id, value }, { requestId: 'select' });
+    assert.equal((await select('missing')).outcome, 'not_executed');
+    assert.equal((await select('B')).verification, 'passed');
+    assert.equal((await select('B')).duplicate_request, true);
     const wait = condition => call('wait_for', { condition });
     assert.equal((await wait({ state: 'url', url })).status, 'success');
     assert.equal((await wait({ state: 'hidden', selector: '#late' })).status, 'success');
