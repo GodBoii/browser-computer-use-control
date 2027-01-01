@@ -15,22 +15,16 @@ and Windows-only. The controller runs locally without an AI-OS backend.
 Use Node.js 22.13+ and an installed Chrome, Chromium, Edge or Brave browser.
 Use Chrome 149+ for domain filtering. CI runs Node.js 24 on Windows.
 
-This README follows `main`. To use the features documented here, install from GitHub.
+Install the latest release from [npm](https://www.npmjs.com/package/browser-use-control).
 
 ~~~sh
-npm install git+https://github.com/GodBoii/browser-computer-use-control.git#main
-~~~
-
-For the latest published version, check [browser-use-control on npm](https://www.npmjs.com/package/browser-use-control)
-and install it with the commands below. The npm release may lag behind `main`.
-
-~~~sh
-npm view browser-use-control@latest version
 npm install browser-use-control
+npm ls browser-use-control
 ~~~
 
-For version-specific instructions, open the usage guide in the
-[matching GitHub release](https://github.com/GodBoii/browser-computer-use-control/releases).
+Version 1.0.1 includes fixes for concurrent vault access, workflow recovery,
+session cleanup and cancellation. For version-specific instructions, see
+`node_modules/browser-use-control/README.md`.
 
 See the [release guide](https://github.com/GodBoii/browser-computer-use-control/blob/main/PUBLISHING.md) and the
 [MIT license](https://github.com/GodBoii/browser-computer-use-control/blob/main/LICENSE).
