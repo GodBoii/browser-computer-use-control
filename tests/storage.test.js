@@ -51,6 +51,24 @@ test('named workflow storage, expiry and removal', async t => {
     assert.deepEqual(await fs.readdir(dir), []);
 });
 
+test('concurrent vault handles preserve record order across saves, reads and removal', async t => {
+    const dir = await fs.mkdtemp(path.join(require('node:os').tmpdir(), 'buc-order-'));
+    t.after(() => fs.rm(dir, { force: true, recursive: true }));
+    const key = randomBytes(32);
+    const writer = createVault(dir, key);
+    const reader = createVault(dir, key);
+    const work = [];
+    for (let i = 0; i < 100; i++) {
+        work.push(writer.save('progress', i), reader.load('progress'));
+    }
+    work.push(reader.remove('progress'), writer.load('progress'));
+    const results = await Promise.allSettled(work);
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
+    for (let i = 0; i < 100; i++) assert.equal(results[i * 2 + 1].value, i);
+    assert.equal(results.at(-1).value, null);
+    assert.deepEqual(await fs.readdir(dir), []);
+});
+
 test('spreadsheet export produces an Excel workbook', async () => {
     const file = await exportExcel([{ amount: 1, active: true, description: '=2+3' }, { amount: 2 }]);
     assert.equal(file.subarray(0,2).toString(), 'PK');
